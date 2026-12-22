@@ -1,10 +1,6 @@
 <template>
   <div class="layout-page pt-20 pb-20 pl-20 pr-20">
-    <headerNav>
-      <template #left>
-        <el-button :icon="ArrowLeft" circle size="small" @click="goLand" />
-      </template>
-    </headerNav>
+    <headerNav />
     <h1 class="font-weight-100 text-center">{{ t("layout.pageTitle") }}</h1>
     <!-- 按钮组 -->
     <div class="mb-15">
@@ -211,7 +207,7 @@
 import headerNav from "@/components/Common/header-nav.vue";
 import GenerateLinkDialog from "@/components/Common/GenerateLinkDialog.vue";
 
-import { Plus, Compass, ArrowLeft, Refresh, Promotion, Share, Link, Edit, Delete } from "@element-plus/icons-vue";
+import { Plus, Compass, Refresh, Promotion, Share, Link, Edit, Delete } from "@element-plus/icons-vue";
 import { ref, watch, computed, onMounted } from "vue";
 // 路由
 import { useRouter } from "vue-router";
@@ -585,10 +581,6 @@ const handleSubmitForReview = async (surveyInfo: SurveyDBReturnData) => {
 };
 
 // ─── 导航 ──────────────────────────────────────────────────────
-
-const goLand = () => {
-  router.push({ name: "land" });
-};
 
 const goToEditor = () => {
   // 清空当前选中的组件

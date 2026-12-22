@@ -16,19 +16,20 @@ export function createAppRouter(base = "/"): Router {
     history: createWebHistory(base),
     routes: [
       {
+        // 工作台作为根路由（preview 分支演示：移除原落地页）
         path: "/",
-        name: "land",
-        component: () => import("@/views/land/index.vue")
+        name: "home",
+        component: Layout
+      },
+      {
+        // 兼容旧路径：/home 重定向到根路由
+        path: "/home",
+        redirect: "/"
       },
       {
         path: "/login",
         name: "login",
         component: () => import("@/views/login/index.vue")
-      },
-      {
-        path: "/home",
-        name: "home",
-        component: Layout
       },
       {
         path: "/materials",
@@ -288,8 +289,8 @@ export function createAppRouter(base = "/"): Router {
       userStore.restoreState();
     }
 
-    // 登录页、首页 Landing → 无需认证，直接放行
-    const publicRoutes = ["login", "land", "preview", "survey"];
+    // 登录页、预览页、C 端答题页 → 无需认证，直接放行（原落地页已移除）
+    const publicRoutes = ["login", "preview", "survey"];
     if (publicRoutes.includes(to.name as string)) {
       return next();
     }
