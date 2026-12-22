@@ -222,12 +222,8 @@ export async function handleRequest(req: MockRequest): Promise<MockHandlerResult
   }
 
   if (method === "GET" && path === "/api/user/me") {
-    return ok({
-      ...demoAdminUser,
-      status: 1,
-      created_at: new Date(Date.now() - 60 * 86_400_000).toISOString(),
-      last_login_at: new Date(Date.now() - 3 * 60_000).toISOString()
-    });
+    // 与 GET /api/user/profile 保持同一 UserProfile 结构（前端 getCurrentUser 类型声明）
+    return ok(profileState);
   }
 
   // ─── 健康检查 ────────────────────────────────────────────────
