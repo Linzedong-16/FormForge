@@ -49,22 +49,6 @@
           </a-button>
         </a-form-item>
       </a-form>
-
-      <!-- 静态演示环境：预填演示账号 + 一键登录 -->
-      <template v-if="isStandalone">
-        <div class="demo-tip">演示模式：当前为静态演示环境，数据来自本地 Mock，无需连接后端服务。</div>
-        <a-button
-          type="outline"
-          status="success"
-          size="large"
-          long
-          :loading="loading"
-          class="demo-btn"
-          @click="handleQuickDemoLogin"
-        >
-          🚀 一键演示登录
-        </a-button>
-      </template>
     </div>
   </div>
 </template>
@@ -81,12 +65,9 @@ const formRef = ref<FormInstance | null>(null);
 const loading = ref(false);
 const errorMsg = ref("");
 
-// standalone 静态演示模式：预填演示管理员账号
-const isStandalone = import.meta.env.MODE === "standalone";
-
 const form = reactive({
-  email: isStandalone ? "admin@example.com" : "",
-  password: isStandalone ? "Admin@123" : ""
+  email: "",
+  password: ""
 });
 
 const rules = {
@@ -123,13 +104,6 @@ async function handleLogin() {
   const valid = await formRef.value?.validate();
   if (valid) return;
 
-  await submitLogin();
-}
-
-/** standalone 演示：使用预置管理员账号一键登录 */
-async function handleQuickDemoLogin() {
-  form.email = "admin@example.com";
-  form.password = "Admin@123";
   await submitLogin();
 }
 </script>
@@ -172,19 +146,5 @@ async function handleQuickDemoLogin() {
 
 .error-alert {
   margin-bottom: 16px;
-}
-
-.demo-tip {
-  margin-bottom: 12px;
-  padding: 8px 12px;
-  font-size: 12px;
-  line-height: 1.6;
-  color: rgb(var(--green-6));
-  background: var(--color-success-light-1);
-  border-radius: var(--radius-sm);
-}
-
-.demo-btn {
-  margin-top: 4px;
 }
 </style>
