@@ -11,6 +11,12 @@
       </div>
     </div>
     <div class="header-right">
+      <!-- standalone 演示：返回问卷工作台 -->
+      <a-button v-if="isStandalone" type="text" size="small" class="workbench-link" @click="goWorkbench">
+        <template #icon><icon-arrow-left /></template>
+        返回工作台
+      </a-button>
+
       <!-- 全屏切换 -->
       <a-button type="text" size="large" @click="toggleFullscreen">
         <template #icon>
@@ -79,6 +85,14 @@ import MessageDrawer from "@/components/message/MessageDrawer.vue";
 
 const userStore = useUserStore();
 const { isDark, toggleTheme } = useTheme();
+
+// standalone 静态演示模式：显示"返回工作台"入口
+const isStandalone = import.meta.env.MODE === "standalone";
+
+/** 返回同源部署的问卷工作台（后台位于 <工作台>/admin/ 子路径） */
+function goWorkbench() {
+  window.location.href = import.meta.env.BASE_URL.replace(/admin\/$/, "");
+}
 
 // 消息收件箱抽屉可见性
 const messageDrawerVisible = ref(false);
@@ -168,6 +182,10 @@ async function handleLogout() {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.workbench-link {
+  color: var(--color-text-2);
 }
 
 .user-info {

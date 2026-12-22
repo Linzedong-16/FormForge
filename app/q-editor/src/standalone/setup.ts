@@ -13,6 +13,7 @@
 import type { AxiosInstance } from "axios";
 import { standaloneMockAdapter } from "./adapter";
 import { log } from "./data";
+import { syncStandaloneSession } from "./session";
 
 /**
  * 为指定的 axios 实例注入 standalone mock 适配器
@@ -53,6 +54,9 @@ export async function setupStandaloneMock(): Promise<void> {
     "color:#f59e0b;font-weight:bold;font-size:14px",
     "color:inherit"
   );
+
+  // standalone 演示：与管理后台对齐登录态（后台登录后返回工作台免登录）
+  syncStandaloneSession();
 
   // 动态导入 axios 实例，确保在模块初始化后注入
   const [authModule, serverModule] = await Promise.all([

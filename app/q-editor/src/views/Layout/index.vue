@@ -6,6 +6,7 @@
     <div class="mb-15">
       <el-button type="primary" :icon="Plus" @click="goToEditor">{{ t("layout.createSurvey") }}</el-button>
       <el-button type="success" :icon="Compass" @click="goToComMarket">{{ t("layout.componentMarket") }}</el-button>
+      <el-button v-if="isStandalone" type="info" :icon="DataAnalysis" @click="goToAdmin">管理后台</el-button>
       <span v-if="remoteLoading" class="ml-10 sync-hint">
         <el-icon class="is-loading"
           ><svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" width="1em" height="1em">
@@ -207,7 +208,7 @@
 import headerNav from "@/components/Common/header-nav.vue";
 import GenerateLinkDialog from "@/components/Common/GenerateLinkDialog.vue";
 
-import { Plus, Compass, Refresh, Promotion, Share, Link, Edit, Delete } from "@element-plus/icons-vue";
+import { Plus, Compass, Refresh, Promotion, Share, Link, Edit, Delete, DataAnalysis } from "@element-plus/icons-vue";
 import { ref, watch, computed, onMounted } from "vue";
 // 路由
 import { useRouter } from "vue-router";
@@ -246,6 +247,12 @@ const { t } = useI18n();
 // 微前端环境下 base 已提供 /editor 前缀，无需重复添加
 const isQiankun = qiankunWindow.__POWERED_BY_QIANKUN__;
 const editorPrefix = isQiankun ? "" : "/editor";
+
+// standalone 静态演示模式：显示管理后台入口（同源部署在 <工作台>/admin/ 子路径）
+const isStandalone = import.meta.env.MODE === "standalone";
+const goToAdmin = () => {
+  window.location.href = `${import.meta.env.BASE_URL}admin/`;
+};
 
 const store = useEditorStore();
 

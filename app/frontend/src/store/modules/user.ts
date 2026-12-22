@@ -26,6 +26,7 @@ import {
 } from "@/api";
 
 import { getProfile as getProfileApi } from "@/api/modules/user";
+import { clearSharedSession, persistSharedSession } from "@/standalone/session";
 
 // ─── 持久化 Key ──────────────────────────────────────────────
 
@@ -113,6 +114,22 @@ export const useUserStore = defineStore(
       localStorage.setItem(STORAGE_KEYS.tokenExpiresAt, String(tokenExpiresAt.value));
       // 用户信息双写：手动 key + Pinia persist 自动同步
       localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(data.user));
+
+      // standalone 演示：同步到工作台（q-editor）也能识别的存储键，实现双应用共享登录态
+      if (import.meta.env.MODE === "standalone") {
+        persistSharedSession({
+          user: {
+            id: data.user.id,
+            email: data.user.email,
+            username: data.user.username,
+            role: data.user.role
+          },
+          profile: profile.value,
+          accessToken: data.token,
+          refreshToken: data.refreshToken,
+          expiresAt: tokenExpiresAt.value ?? Date.now()
+        });
+      }
     }
 
     /** 清除所有 Token 和用户信息 */
@@ -126,6 +143,10 @@ export const useUserStore = defineStore(
       localStorage.removeItem(STORAGE_KEYS.accessToken);
       localStorage.removeItem(STORAGE_KEYS.tokenExpiresAt);
       localStorage.removeItem(STORAGE_KEYS.user);
+
+      if (import.meta.env.MODE === "standalone") {
+        clearSharedSession();
+      }
     }
 
     /**
@@ -203,7 +224,16 @@ export const useUserStore = defineStore(
     function forceLogoutToLogin() {
       clearTokens();
       clearProfile();
-      window.location.href = qiankunWindow.__POWERED_BY_QIANKUN__ ? "/admin/login" : "/login";
+      if (qiankunWindow.__POWERED_BY_QIANKUN__) {
+        window.location.href = "/admin/login";
+        return;
+      }
+      // standalone 静态演示使用 hash 路由，登录页地址需带 base 前缀
+      if (import.meta.env.MODE === "standalone") {
+        window.location.href = `${import.meta.env.BASE_URL}#/login`;
+        return;
+      }
+      window.location.href = "/login";
     }
 
     /** 获取系统状态 */

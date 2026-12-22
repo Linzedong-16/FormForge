@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory, type Router } from "vue-router";
+import { createRouter, createWebHashHistory, createWebHistory, type Router } from "vue-router";
 import LayoutPage from "@/views/layout/layout-page.vue";
 import { childrenRoutes } from "./routes";
 
@@ -11,12 +11,13 @@ export type AppRouter = Router;
  * 支持 qiankun 微前端场景动态设置路由基路径：
  *   - 独立运行：base = '/'
  *   - 作为 qiankun 子应用运行（activeRule '/admin'）：base = '/admin'
+ *   - standalone 静态演示：使用 hash 路由，避免静态托管刷新子路径 404
  *
  * @param base 路由基路径，由 main.ts 从 qiankun props.routerBase 注入
  */
 export function createAppRouter(base = "/"): Router {
   return createRouter({
-    history: createWebHistory(base),
+    history: import.meta.env.MODE === "standalone" ? createWebHashHistory(base) : createWebHistory(base),
     routes: [
       {
         path: "/",

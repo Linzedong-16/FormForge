@@ -94,26 +94,49 @@ export function getCurrentRouter(): AppRouter | null {
   return appRouter;
 }
 
-// ── qiankun 生命周期注册 ──────────────────────────────────────
-// renderWithQiankun 将生命周期以 IIFE 方式注册到 window（由 vite-plugin-qiankun 桥接），
-// 解决 qiankun eval() 无法访问 ES Module export 的根本问题
-renderWithQiankun({
-  mount(props) {
-    console.log("[frontend] mount", props);
-    render(props.container as Element | null, (props.routerBase as string) || "/admin");
-  },
-  bootstrap() {
-    console.log("[frontend] bootstrap");
-  },
-  unmount() {
-    console.log("[frontend] unmount");
-    instance?.unmount();
-    instance = null;
-  },
-  update() {}
-});
+/**
+ * 应用启动入口
+ *
+ * - standalone（静态演示部署）：先注入本地 Mock 适配器，再以 BASE_URL 作为路由基路径独立挂载
+ * - qiankun 微前端：注册生命周期，由主应用调用 mount 挂载
+ * - 普通独立运行：直接挂载到 #app
+ */
+function bootstrap() {
+  if (import.meta.env.MODE === "standalone") {
+    void import("./standalone/setup")
+      .then(({ setupStandaloneMock }) => setupStandaloneMock())
+      .then(() => {
+        render(undefined, import.meta.env.BASE_URL);
+      })
+      .catch(err => {
+        console.error("[frontend] standalone 启动失败:", err);
+      });
+    return;
+  }
 
-// 独立运行（非 qiankun 环境）
-if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
-  render();
+  // ── qiankun 生命周期注册 ──────────────────────────────────────
+  // renderWithQiankun 将生命周期以 IIFE 方式注册到 window（由 vite-plugin-qiankun 桥接），
+  // 解决 qiankun eval() 无法访问 ES Module export 的根本问题
+  renderWithQiankun({
+    mount(props) {
+      console.log("[frontend] mount", props);
+      render(props.container as Element | null, (props.routerBase as string) || "/admin");
+    },
+    bootstrap() {
+      console.log("[frontend] bootstrap");
+    },
+    unmount() {
+      console.log("[frontend] unmount");
+      instance?.unmount();
+      instance = null;
+    },
+    update() {}
+  });
+
+  // 独立运行（非 qiankun 环境）
+  if (!qiankunWindow.__POWERED_BY_QIANKUN__) {
+    render();
+  }
 }
+
+bootstrap();

@@ -29,3 +29,4 @@ chromadb
 tiktoken
 ilike
 cascader
+deepseek

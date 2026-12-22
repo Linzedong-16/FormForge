@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:standalone": "vite --mode standalone",
     "build": "vue-tsc -b && vite build",
+    "build:standalone": "vite build --mode standalone",
     "preview": "vite preview",
     "test": "vitest run"
   },

@@ -14,6 +14,7 @@ import { qiankunWindow } from "vite-plugin-qiankun/es/helper";
 import { BizCode } from "@common/user/user.interface";
 import type { UserInfo, LoginResponse, SystemStatusResponse } from "@common/user/user.interface";
 import { login as loginApi, logout as logoutApi, refreshToken as refreshTokenApi, getSystemStatus } from "@/api";
+import { clearSharedSession, persistSharedSession } from "@/standalone/session";
 
 // ─── 持久化 Key ──────────────────────────────────────────────
 
@@ -87,6 +88,22 @@ export const useUserStore = defineStore(
       localStorage.setItem(STORAGE_KEYS.refreshToken, data.refreshToken);
       sessionStorage.setItem(STORAGE_KEYS.accessToken, data.token);
       localStorage.setItem(STORAGE_KEYS.tokenExpiresAt, String(tokenExpiresAt.value));
+
+      // standalone 演示：同步到管理后台也能识别的存储键，实现双应用共享登录态
+      if (import.meta.env.MODE === "standalone") {
+        persistSharedSession({
+          user: {
+            id: data.user.id,
+            email: data.user.email,
+            username: data.user.username,
+            role: data.user.role
+          },
+          profile: profile.value,
+          accessToken: data.token,
+          refreshToken: data.refreshToken,
+          expiresAt: tokenExpiresAt.value ?? Date.now()
+        });
+      }
     }
 
     /** 清除所有 Token 和用户信息 */
@@ -100,6 +117,10 @@ export const useUserStore = defineStore(
       localStorage.removeItem(STORAGE_KEYS.refreshToken);
       sessionStorage.removeItem(STORAGE_KEYS.accessToken);
       localStorage.removeItem(STORAGE_KEYS.tokenExpiresAt);
+
+      if (import.meta.env.MODE === "standalone") {
+        clearSharedSession();
+      }
     }
 
     /** 页面刷新后从 Storage 恢复 Token（保持原有逻辑） */

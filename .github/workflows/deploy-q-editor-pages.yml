@@ -7,8 +7,10 @@ on:
     branches: [preview]
     paths:
       - "app/q-editor/**"
+      - "app/frontend/**"
       - "packages/common/**"
       - "packages/components/**"
+      - "packages/survey-engine/**"
       - "packages/sse-client/**"
       - "packages/tracking-sdk/**"
       - "pnpm-lock.yaml"
@@ -68,6 +70,17 @@ jobs:
         env:
           # push 触发时无 workflow_dispatch 输入，默认使用当前仓库名对应的 GitHub Pages 项目页面路径
           VITE_BASE: ${{ github.event.inputs.base-path || '/FormForge/' }}
+
+      - name: 构建管理后台（Standalone 模式）
+        # 管理后台部署在同源的 admin 子路径下，使用 hash 路由避免静态托管刷新 404
+        run: pnpm --filter frontend build:standalone
+        env:
+          VITE_BASE: ${{ format('{0}admin/', github.event.inputs.base-path || '/FormForge/') }}
+
+      - name: 合并管理后台产物到 admin 子路径
+        run: |
+          mkdir -p app/q-editor/dist/admin
+          cp -r app/frontend/dist/. app/q-editor/dist/admin/
 
       - name: SPA 路由回退（GitHub Pages 无服务端 rewrite，需 404.html 兜底）
         # vue-router 使用 createWebHistory，直接访问/刷新子路径（如 /home）会命中

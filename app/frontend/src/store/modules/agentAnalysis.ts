@@ -13,7 +13,12 @@
  */
 import { defineStore } from "pinia";
 import { ref, computed } from "vue";
-import { createAgentAnalysisStream, AgentStreamError, type AgentStreamErrorKind } from "monorepo-sse-client/agent";
+import {
+  createAgentAnalysisStream,
+  AgentStreamError,
+  type AgentAnalysisStreamOptions,
+  type AgentStreamErrorKind
+} from "monorepo-sse-client/agent";
 import type { AgentAnalysisConclusion } from "monorepo-code-common";
 import { useUserStore } from "@/store/modules/user";
 
@@ -118,7 +123,7 @@ export const useAgentAnalysisStore = defineStore(
       }
       activeSessionId.value = session.id;
 
-      currentController = createAgentAnalysisStream({
+      const streamOptions: AgentAnalysisStreamOptions = {
         survey_id: payload.survey_id,
         ...(payload.focus?.trim() ? { focus: payload.focus.trim() } : {}),
         getToken: () => useUserStore().accessToken,
@@ -185,7 +190,18 @@ export const useAgentAnalysisStore = defineStore(
           }
           finishActive(session.id);
         }
-      });
+      };
+
+      if (import.meta.env.MODE === "standalone") {
+        // 演示模式：SSE 走本地模拟流（真实 SSE 使用 fetch，不经过 axios Mock 适配器）
+        void import("@/standalone/agentMock").then(({ createStandaloneAgentAnalysisStream }) => {
+          // 加载期间用户可能已取消会话，此时不再启动流
+          if (activeSessionId.value !== session.id) return;
+          currentController = createStandaloneAgentAnalysisStream(streamOptions);
+        });
+      } else {
+        currentController = createAgentAnalysisStream(streamOptions);
+      }
 
       return true;
     }
