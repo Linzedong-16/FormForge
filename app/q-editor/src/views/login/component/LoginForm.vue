@@ -2,6 +2,19 @@
   <div class="login-form">
     <h2 class="form-title" style="text-align: center">{{ t("login.loginTitle") }}</h2>
 
+    <!-- 演示账号切换：选中后自动填充邮箱与密码 -->
+    <div v-if="isStandalone" class="account-switcher">
+      <span class="account-switcher-label">演示账号</span>
+      <el-select v-model="selectedAccount" class="account-select" @change="handleAccountChange">
+        <el-option
+          v-for="item in demoAccounts"
+          :key="item.email"
+          :label="`${item.label} · ${item.email}`"
+          :value="item.email"
+        />
+      </el-select>
+    </div>
+
     <!--
       语义化说明：
         - autocomplete="email"/"current-password" → 浏览器密码管理器识别字段
@@ -138,10 +151,37 @@ const emit = defineEmits(["switch-to-register"]);
 const loginFormRef = ref<FormInstance>();
 const isLoading = ref(false);
 
+interface DemoAccountOption {
+  label: string;
+  email: string;
+  password: string;
+}
+
+// standalone 演示模式：预填演示账号，并支持通过下拉框切换账号
+const isStandalone = import.meta.env.MODE === "standalone";
+const defaultAccount: DemoAccountOption = {
+  label: "管理员",
+  email: "admin@example.com",
+  password: "Admin@123"
+};
+const demoAccounts: DemoAccountOption[] = [
+  defaultAccount,
+  { label: "普通用户", email: "user@example.com", password: "User@1234" }
+];
+const selectedAccount = ref(isStandalone ? defaultAccount.email : "");
+
 const loginForm = reactive({
-  email: "",
-  password: ""
+  email: isStandalone ? defaultAccount.email : "",
+  password: isStandalone ? defaultAccount.password : ""
 });
+
+/** 切换演示账号时同步填充邮箱与密码 */
+function handleAccountChange(value: unknown) {
+  const account = demoAccounts.find(item => item.email === String(value));
+  if (!account) return;
+  loginForm.email = account.email;
+  loginForm.password = account.password;
+}
 
 const loginRules: FormRules = {
   email: [
@@ -286,6 +326,24 @@ const handleResetPassword = async () => {
 .login-form {
   display: flex;
   flex-direction: column;
+}
+
+.account-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+
+  .account-switcher-label {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--login-text-muted);
+    white-space: nowrap;
+  }
+
+  .account-select {
+    flex: 1;
+  }
 }
 
 .switch-link {

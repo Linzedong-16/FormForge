@@ -6,6 +6,16 @@
         <p class="login-subtitle">登录后台管理系统</p>
       </div>
 
+      <!-- 演示账号切换：选中后自动填充邮箱与密码 -->
+      <div v-if="isStandalone" class="account-switcher">
+        <span class="account-switcher-label">演示账号</span>
+        <a-select v-model="selectedAccount" size="large" class="account-select" @change="handleAccountChange">
+          <a-option v-for="item in demoAccounts" :key="item.email" :value="item.email">
+            {{ item.label }} · {{ item.email }}
+          </a-option>
+        </a-select>
+      </div>
+
       <a-form ref="formRef" :model="form" :rules="rules" layout="vertical" @submit="handleLogin">
         <!-- 邮箱 -->
         <a-form-item field="email" label="邮箱" :validate-trigger="['change', 'submit']">
@@ -65,10 +75,37 @@ const formRef = ref<FormInstance | null>(null);
 const loading = ref(false);
 const errorMsg = ref("");
 
+interface DemoAccountOption {
+  label: string;
+  email: string;
+  password: string;
+}
+
+// standalone 演示模式：预填演示账号，并支持通过下拉框切换账号
+const isStandalone = import.meta.env.MODE === "standalone";
+const defaultAccount: DemoAccountOption = {
+  label: "管理员",
+  email: "admin@example.com",
+  password: "Admin@123"
+};
+const demoAccounts: DemoAccountOption[] = [
+  defaultAccount,
+  { label: "普通用户", email: "user@example.com", password: "User@123" }
+];
+const selectedAccount = ref(isStandalone ? defaultAccount.email : "");
+
 const form = reactive({
-  email: "",
-  password: ""
+  email: isStandalone ? defaultAccount.email : "",
+  password: isStandalone ? defaultAccount.password : ""
 });
+
+/** 切换演示账号时同步填充邮箱与密码 */
+function handleAccountChange(value: unknown) {
+  const account = demoAccounts.find(item => item.email === String(value));
+  if (!account) return;
+  form.email = account.email;
+  form.password = account.password;
+}
 
 const rules = {
   email: [
@@ -142,6 +179,24 @@ async function handleLogin() {
   font-size: 14px;
   color: var(--color-text-3);
   margin: 0;
+}
+
+.account-switcher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.account-switcher-label {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--color-text-3);
+  white-space: nowrap;
+}
+
+.account-select {
+  flex: 1;
 }
 
 .error-alert {
