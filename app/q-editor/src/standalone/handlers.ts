@@ -26,6 +26,7 @@ import {
   log
 } from "./data";
 import type { MockMessage } from "./data";
+import { handleUploadRequest } from "./uploads";
 
 // ─── 类型 ─────────────────────────────────────────────────────────
 
@@ -101,9 +102,15 @@ function makeLoginResponse(userId: string) {
 //  请求处理路由表
 // ════════════════════════════════════════════════════════════════
 
-export function handleRequest(config: AxiosRequestConfig): Record<string, unknown> | null {
+export async function handleRequest(config: AxiosRequestConfig): Promise<Record<string, unknown> | null> {
   const url = config.url ?? "";
   const method = (config.method ?? "get").toLowerCase();
+
+  // ─── 文件上传 /api/q-editor/*（FormData 需异步读取为 Data URL） ──
+  if (url.startsWith("/api/q-editor/")) {
+    const uploadResponse = await handleUploadRequest(config, url, method);
+    if (uploadResponse) return uploadResponse;
+  }
 
   // ─── 认证模块 /api/auth/* ──────────────────────────────────────
 

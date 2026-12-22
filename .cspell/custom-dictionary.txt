@@ -28,3 +28,4 @@ embeddings
 chromadb
 tiktoken
 ilike
+cascader

@@ -15,7 +15,7 @@
 import { ref, computed, onUnmounted } from "vue";
 import { createAIGenerateStream } from "@/api/modules/survey";
 import { aiComponentsToStatus } from "@/utils/aiToStatus";
-import type { AIComponentPreview, AIGenerateResult } from "monorepo-sse-client/ai";
+import type { AIComponentPreview, AIGenerateResult, AIGenerateStreamOptions } from "monorepo-sse-client/ai";
 import { useUserStore } from "@/stores/useUser";
 
 // ─── 历史记录（模块级，跨组件实例共享）─────────────────────────
@@ -105,7 +105,7 @@ export function useAIGenerate() {
     result.value = null;
 
     try {
-      streamController = createAIGenerateStream({
+      const streamOptions: AIGenerateStreamOptions = {
         prompt: prompt.value.trim(),
         count: count.value,
         language: language.value,
@@ -174,7 +174,17 @@ export function useAIGenerate() {
             phase.value = "error";
           }
         }
-      });
+      };
+
+      if (import.meta.env.MODE === "standalone") {
+        // GitHub Pages 静态演示无后端：SSE 走 fetch 不会被 axios Mock 适配器拦截，
+        // 改用本地模拟流，保证 AI 生成面板在演示环境下可完整走通
+        const { createStandaloneAIGenerateStream } = await import("@/standalone/aiMock");
+        if (phase.value !== "generating") return;
+        streamController = createStandaloneAIGenerateStream(streamOptions);
+      } else {
+        streamController = createAIGenerateStream(streamOptions);
+      }
     } catch (err) {
       console.error("AI generate stream error:", err);
       errorMessage.value = "aiNetworkError";

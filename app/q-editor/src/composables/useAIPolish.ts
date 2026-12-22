@@ -14,7 +14,7 @@ import { createAIPolishStream } from "@/api/modules/survey";
 import { aiComponentsToStatus } from "@/utils/aiToStatus";
 import { useEditorStore } from "@/stores/useEditor";
 import { useUserStore } from "@/stores/useUser";
-import type { AIPolishResult } from "monorepo-sse-client/ai";
+import type { AIPolishResult, AIPolishStreamOptions } from "monorepo-sse-client/ai";
 import type { SurveyContent } from "monorepo-code-common";
 
 // ─── 状态枚举 ─────────────────────────────────────────────────
@@ -120,7 +120,7 @@ export function useAIPolish() {
     const userStore = useUserStore();
     const surveyContent = buildSurveyContent();
 
-    streamController = createAIPolishStream({
+    const streamOptions: AIPolishStreamOptions = {
       surveyContent,
       instructions: instructions.value.trim(),
       aspects: aspects.value.length > 0 ? aspects.value : undefined,
@@ -167,7 +167,16 @@ export function useAIPolish() {
           phase.value = "error";
         }
       }
-    });
+    };
+
+    if (import.meta.env.MODE === "standalone") {
+      // 静态演示无后端：SSE 走 fetch 不会被 axios Mock 拦截，改用本地模拟流
+      const { createStandaloneAIPolishStream } = await import("@/standalone/aiMock");
+      if (phase.value !== "polishing") return;
+      streamController = createStandaloneAIPolishStream(streamOptions);
+    } else {
+      streamController = createAIPolishStream(streamOptions);
+    }
   }
 
   /** 取消润色 */

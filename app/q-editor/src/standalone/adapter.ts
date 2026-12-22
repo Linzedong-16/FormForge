@@ -49,7 +49,7 @@ export const standaloneMockAdapter: AxiosAdapter = async (config: InternalAxiosR
   }
 
   // 匹配 Mock 处理器 —— 传入拼接后的完整路径，与 handlers.ts 中 "/api/xxx" 风格的路由模式对齐
-  const mockData = handleRequest({ ...config, url: fullUrl });
+  const mockData = await handleRequest({ ...config, url: fullUrl });
 
   if (mockData === null) {
     // 未找到匹配的路由 → 返回 404
